@@ -1,4 +1,5 @@
 <%@ page import="model.User, model.Project, java.util.List" %>
+<%@ page import="org.owasp.encoder.Encode" %>
 <%@ page contentType="text/html;charset=UTF-8" %>
 <%
     User user = (User) session.getAttribute("user");
@@ -114,17 +115,17 @@
                                 <tr class="fade-in">
                                     <td><strong>#<%= project.getId() %></strong></td>
                                     <td>
-                                        <strong><%= project.getName() %></strong>
+                                        <strong><%= Encode.forHtml(project.getName()) %></strong>
                                     </td>
                                     <td>
                                         <% if (project.getDescription() != null && !project.getDescription().isEmpty()) { %>
-                                            <%= description %>
+                                            <%= Encode.forHtml(description) %>
                                         <% } else { %>
                                             <span class="text-muted">No description</span>
                                         <% } %>
                                     </td>
                                     <td>
-                                        <small><%= project.getCreatedAt() != null ? project.getCreatedAt().toString() : "" %></small>
+                                        <small><%= project.getCreatedAt() != null ? Encode.forHtml(project.getCreatedAt().toString()) : "" %></small>
                                     </td>
                                     <td>
                                         <div class="action-buttons">
@@ -134,9 +135,13 @@
                                                class="btn btn-small btn-secondary">Edit</a>
                                             <a href="<%= contextPath %>/tasks?projectId=<%= project.getId() %>" 
                                                class="btn btn-small btn-success">Add Task</a>
-                                            <a href="<%= contextPath %>/projects?action=delete&id=<%= project.getId() %>" 
-                                               class="btn btn-small btn-danger"
-                                               onclick="return confirm('Are you sure you want to delete project: <%= project.getName() %>? This will also delete all tasks in this project.')">Delete</a>
+                                            <form action="<%= contextPath %>/projects" method="post" style="display:inline;"
+                                                onsubmit="return confirm('Are you sure you want to delete project: <%= Encode.forJavaScript(project.getName()) %>? This will also delete all tasks in this project.')">
+                                                <input type="hidden" name="action" value="delete">
+                                                <input type="hidden" name="id" value="<%= project.getId() %>">
+                                                <input type="hidden" name="csrfToken" value="<%= request.getAttribute("csrfToken") %>">
+                                                <button type="submit" class="btn btn-small btn-danger">Delete</button>
+                                            </form>
                                         </div>
                                     </td>
                                 </tr>
@@ -208,7 +213,7 @@
             <div class="footer-content">
                 <div class="copyright">
                     &copy; Salman's Task Management System | 
-                    User: <%= user.getUsername() %> | 
+                    User: <%= Encode.forHtml(user.getUsername()) %> | 
                     Total Projects: <%= projects != null ? projects.size() : 0 %>
                 </div>
                 <ul class="footer-links">

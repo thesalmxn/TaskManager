@@ -1,4 +1,5 @@
 <%@ page import="model.User, model.Project, model.Task, java.text.SimpleDateFormat" %>
+<%@ page import="org.owasp.encoder.Encode" %>
 <%@ page contentType="text/html;charset=UTF-8" %>
 <%
     User user = (User) session.getAttribute("user");
@@ -51,7 +52,7 @@
 <body>
     <div class="nav">
         <h2><%= title %></h2>
-        <p>Project: <strong><%= project.getName() %></strong></p>
+        <p>Project: <strong><%= Encode.forHtml(project.getName()) %></strong></p>
         <a href="${pageContext.request.contextPath}/projects?action=view&id=<%= project.getId() %>">Back to Project</a> | 
         <a href="${pageContext.request.contextPath}/dashboard">Dashboard</a> | 
         <a href="${pageContext.request.contextPath}/logout">Logout</a>
@@ -72,14 +73,14 @@
         <div class="form-group">
             <label for="title">Title:</label>
             <input type="text" id="title" name="title" 
-                   value="<%= task != null ? task.getTitle() : "" %>" 
+                   value="<%= task != null ? Encode.forHtmlAttribute(task.getTitle()) : "" %>" 
                    required style="width: 300px;">
         </div>
         
         <div class="form-group">
             <label for="description">Description:</label><br>
             <textarea id="description" name="description" rows="4" style="width: 300px;"><%= 
-                task != null && task.getDescription() != null ? task.getDescription() : "" 
+                task != null && task.getDescription() != null ? Encode.forHtml(task.getDescription()) : "" 
             %></textarea>
         </div>
         

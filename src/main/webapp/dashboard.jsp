@@ -1,4 +1,5 @@
 <%@ page import="model.User, java.util.Map" %>
+<%@ page import="org.owasp.encoder.Encode" %>
 <%@ page contentType="text/html;charset=UTF-8" %>
 <%
     User user = (User) session.getAttribute("user");
@@ -58,7 +59,7 @@
                 
                 <!-- Welcome Message -->
                 <div class="alert alert-info">
-                    <h3>Welcome back, <strong><%= user.getUsername() %></strong>!</h3>
+                    <h3>Welcome back, <strong><%= Encode.forHtml(user.getUsername()) %></strong>!</h3>
                     <p>Here's a summary of your task management activities.</p>
                 </div>
                 
@@ -169,7 +170,7 @@
                     <div class="d-flex gap-2 flex-wrap">
                         <a href="<%= contextPath %>/projects" class="btn">Manage Projects</a>
                         <a href="<%= contextPath %>/projects?action=create" class="btn btn-success">Create New Project</a>
-                        <a href="<%= contextPath %>/tasks?projectId=1" class="btn btn-secondary">Add Tasks</a>
+                        <a href="<%= contextPath %>/projects" class="btn btn-secondary">Manage Tasks</a>
                         <a href="<%= contextPath %>/logout" class="btn btn-danger">Logout</a>
                     </div>
                 </div>
@@ -182,7 +183,7 @@
             <div class="footer-content">
                 <div class="copyright">
                     &copy; Salman's Task Management System | 
-                    User: <%= user.getUsername() %> | 
+                    User: <%= Encode.forHtml(user.getUsername()) %> | 
                     Projects: <%= totalProjects %> | 
                     Tasks: <%= totalTasks %>
                 </div>

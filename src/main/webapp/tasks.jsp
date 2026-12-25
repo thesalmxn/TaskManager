@@ -1,4 +1,5 @@
 <%@ page import="model.User, model.Project, model.Task, java.util.List" %>
+<%@ page import="org.owasp.encoder.Encode" %>
 <%@ page contentType="text/html;charset=UTF-8" %>
 <%
     User user = (User) session.getAttribute("user");
@@ -21,7 +22,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title><%= project.getName() %> - Tasks</title>
+    <title><%= Encode.forHtml(project.getName()) %> - Tasks</title>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">  -->
@@ -54,8 +55,8 @@
             <div class="card fade-in">
                 <div class="card-header">
                     <div>
-                        <h1 class="card-title"><%= project.getName() %></h1>
-                        <p class="text-muted"><%= project.getDescription() != null && !project.getDescription().isEmpty() ? project.getDescription() : "No description" %></p>
+                        <h1 class="card-title"><%= Encode.forHtml(project.getName()) %></h1>
+                        <p class="text-muted"><%= project.getDescription() != null && !project.getDescription().isEmpty() ? Encode.forHtml(project.getDescription()) : "No description" %></p>
                     </div>
                     <div class="action-buttons">
                         <a href="${pageContext.request.contextPath}/projects" class="btn btn-secondary">Back to Projects</a>
@@ -169,7 +170,7 @@
                                     String createdAt = task.getCreatedAt() != null ? task.getCreatedAt().toString() : "";
                                 %>
                                 <tr class="fade-in">
-                                    <td><strong><%= task.getTitle() %></strong></td>
+                                    <td><strong><%= Encode.forHtml(task.getTitle()) %></strong></td>
                                     <td>
                                         <% if (task.getDescription() != null && !task.getDescription().isEmpty()) { 
                                             String desc = task.getDescription();
@@ -177,7 +178,7 @@
                                                 desc = desc.substring(0, 50) + "...";
                                             }
                                         %>
-                                            <%= desc %>
+                                            <%= Encode.forHtml(desc) %>
                                         <% } else { %>
                                             <span class="text-muted">No description</span>
                                         <% } %>
@@ -211,9 +212,14 @@
                                         <div class="action-buttons">
                                             <a href="${pageContext.request.contextPath}/tasks?action=edit&id=<%= task.getId() %>" 
                                                class="btn btn-small">Edit</a>
-                                            <a href="${pageContext.request.contextPath}/tasks?action=delete&id=<%= task.getId() %>&projectId=<%= project.getId() %>" 
-                                               class="btn btn-small btn-danger"
-                                               onclick="return confirm('Are you sure you want to delete task: <%= task.getTitle() %>?')">Delete</a>
+                                            <form action="${pageContext.request.contextPath}/tasks" method="post" style="display:inline;"
+                                                onsubmit="return confirm('Are you sure you want to delete task: <%= Encode.forJavaScript(task.getTitle()) %>?')">
+                                                <input type="hidden" name="action" value="delete">
+                                                <input type="hidden" name="id" value="<%= task.getId() %>">
+                                                <input type="hidden" name="projectId" value="<%= project.getId() %>">
+                                                <input type="hidden" name="csrfToken" value="<%= request.getAttribute("csrfToken") %>">
+                                                <button type="submit" class="btn btn-small btn-danger">Delete</button>
+                                            </form>
                                         </div>
                                     </td>
                                 </tr>
@@ -268,7 +274,7 @@
         <div class="container">
             <div class="footer-content">
                 <div class="copyright">
-                    &copy; Salman's Task Management System | Project: <%= project.getName() %>
+                    &copy; Salman's Task Management System | Project: <%= Encode.forHtml(project.getName()) %>
                 </div>
                 <ul class="footer-links">
                     <li><a href="${pageContext.request.contextPath}/dashboard">Dashboard</a></li>

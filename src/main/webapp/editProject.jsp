@@ -1,4 +1,5 @@
 <%@ page import="model.User, model.Project" %>
+<%@ page import="org.owasp.encoder.Encode" %>
 <%@ page contentType="text/html;charset=UTF-8" %>
 <%
     User user = (User) session.getAttribute("user");
@@ -62,14 +63,14 @@
         <div class="form-group">
             <label for="name">Project Name:</label>
             <input type="text" id="name" name="name" 
-                   value="<%= project != null ? project.getName() : "" %>" 
+                   value="<%= project != null ? Encode.forHtmlAttribute(project.getName()) : "" %>" 
                    required style="width: 300px;">
         </div>
         
         <div class="form-group">
             <label for="description">Description:</label><br>
             <textarea id="description" name="description" rows="4" style="width: 300px;"><%= 
-                project != null && project.getDescription() != null ? project.getDescription() : "" 
+                project != null && project.getDescription() != null ? Encode.forHtml(project.getDescription()) : "" 
             %></textarea>
         </div>
         

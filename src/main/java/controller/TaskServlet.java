@@ -25,9 +25,27 @@ public class TaskServlet extends HttpServlet {
         this.taskDAO = new TaskDAO();
         this.projectDAO = new ProjectDAO();
     }
+
+    private static final String CSRF_TOKEN_ATTR = "csrfToken";
+
+    private String ensureCsrfToken(HttpSession session) {
+        String token = (String) session.getAttribute(CSRF_TOKEN_ATTR);
+        if (token == null) {
+            token = java.util.UUID.randomUUID().toString();
+            session.setAttribute(CSRF_TOKEN_ATTR, token);
+        }
+        return token;
+    }
+
+    private boolean validCsrf(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        if (session == null) return false;
+        String expected = (String) session.getAttribute(CSRF_TOKEN_ATTR);
+        String provided = request.getParameter("csrfToken");
+        return expected != null && expected.equals(provided);
+    }
     
-    protected void doGet(HttpServletRequest request, HttpServletResponse response) 
-            throws ServletException, IOException {
+    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
     	
     	// Prevent caching
     	response.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
@@ -67,20 +85,8 @@ public class TaskServlet extends HttpServlet {
             request.setAttribute("project", project);
             request.setAttribute("editMode", true);
             request.setAttribute("contextPath", request.getContextPath());
+            request.setAttribute("csrfToken", ensureCsrfToken(session));
             request.getRequestDispatcher("/editTask.jsp").forward(request, response);
-            
-        } else if ("delete".equals(action) && idParam != null && projectIdParam != null) {
-            // Delete task
-            int taskId = Integer.parseInt(idParam);
-            int projectId = Integer.parseInt(projectIdParam);
-            
-            // Check project ownership
-            Project project = projectDAO.getProjectById(projectId);
-            if (project != null && project.getUserId() == user.getId()) {
-                taskDAO.deleteTask(taskId, projectId);
-            }
-            
-            response.sendRedirect(request.getContextPath() + "/projects?action=view&id=" + projectId);
             
         } else if (projectIdParam != null) {
             // Create task form for a project
@@ -94,12 +100,12 @@ public class TaskServlet extends HttpServlet {
             
             request.setAttribute("project", project);
             request.setAttribute("contextPath", request.getContextPath());
+            request.setAttribute("csrfToken", ensureCsrfToken(session));
             request.getRequestDispatcher("/editTask.jsp").forward(request, response);
         }
     }
     
-    protected void doPost(HttpServletRequest request, HttpServletResponse response) 
-            throws ServletException, IOException {
+    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         
         HttpSession session = request.getSession();
         User user = (User) session.getAttribute("user");
@@ -138,6 +144,7 @@ public class TaskServlet extends HttpServlet {
                 request.setAttribute("error", "Task title is required");
                 request.setAttribute("project", project);
                 request.setAttribute("contextPath", request.getContextPath());
+                request.setAttribute("csrfToken", ensureCsrfToken(session));
                 request.getRequestDispatcher("/editTask.jsp").forward(request, response);
                 return;
             }
@@ -169,6 +176,7 @@ public class TaskServlet extends HttpServlet {
                 request.setAttribute("error", "Failed to create task");
                 request.setAttribute("project", project);
                 request.setAttribute("contextPath", request.getContextPath());
+                request.setAttribute("csrfToken", ensureCsrfToken(session));
                 request.getRequestDispatcher("/editTask.jsp").forward(request, response);
             }
             
@@ -224,7 +232,26 @@ public class TaskServlet extends HttpServlet {
                 request.setAttribute("project", project);
                 request.setAttribute("editMode", true);
                 request.setAttribute("contextPath", request.getContextPath());
+                request.setAttribute("csrfToken", ensureCsrfToken(session));
                 request.getRequestDispatcher("/editTask.jsp").forward(request, response);
+            }
+        } else if ("delete".equals(action)) {
+            if (!validCsrf(request)) {
+                response.sendRedirect(request.getContextPath() + "/projects");
+                return;
+            }
+            String idParam = request.getParameter("id");
+            String projectIdParam2 = request.getParameter("projectId");
+            if (idParam != null && projectIdParam2 != null) {
+                int taskId = Integer.parseInt(idParam);
+                int projectIdDup = Integer.parseInt(projectIdParam2);
+                Project projectDup = projectDAO.getProjectById(projectIdDup);
+                if (projectDup != null && projectDup.getUserId() == user.getId()) {
+                    taskDAO.deleteTask(taskId, projectIdDup);
+                }
+                response.sendRedirect(request.getContextPath() + "/projects?action=view&id=" + projectIdDup);
+            } else {
+                response.sendRedirect(request.getContextPath() + "/projects");
             }
         }
     }

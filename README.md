@@ -1,3 +1,7 @@
+## 🔗 Live Demo
+
+🚀 **Deployed version:** [https://taskmanager-f62o.onrender.com](https://taskmanager-f62o.onrender.com/login.jsp)
+
 # Task Management System (MVP)
 
 ## Project Description
@@ -74,3 +78,9 @@ TaskManager/
 3. Deploy to Tomcat
 4. Login with admin/admin
 5. Create projects and tasks
+
+---
+
+## 📄 License
+
+© 2026 Mohammad Salman Sunakal. All rights reserved.
